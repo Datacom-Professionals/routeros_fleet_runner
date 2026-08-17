@@ -1,0 +1,20 @@
+.script-editor { min-height: 22rem; }
+.router-table { max-height: 32rem; }
+.terminal { background: #111827; color: #e5e7eb; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45rem; overflow: auto; }
+.status-pending,.status-skipped { background: #6c757d; }
+.status-connecting,.status-running { background: #0dcaf0; color: #111; }
+.status-successful { background: #198754; }
+.status-failed,.status-timed_out,.status-cancelled { background: #dc3545; }
+.status-partial { background: #fd7e14; }
+.response-result { break-inside: avoid; }
+.response-result + .response-result { border-top: 1px solid #adb5bd; margin-top: 1rem; padding-top: 1rem; }
+.response-heading { font-size: 1rem; font-weight: 600; line-height: 1.35; margin: 0 0 .35rem; }
+.response-output { font-family: var(--bs-font-monospace); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.response-error { color: #dc3545; font-family: var(--bs-font-monospace); font-weight: 600; white-space: pre-wrap; }
+
+@media print {
+  nav, .response-page-header a, .response-actions, .alert { display: none !important; }
+  body, main.container { background: #fff; margin: 0; max-width: none; padding: 0; }
+  .response-page-header { margin-bottom: 1rem !important; }
+  .response-result + .response-result { border-top-color: #666; }
+}

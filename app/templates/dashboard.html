@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Fleet overview</h1>
+  <a class="btn btn-primary" href="{{ url_for('main.new_job') }}">Run a script</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value, color in [
+    ('Total routers', counts.routers, 'primary'),
+    ('Online routers', 'Future', 'secondary'),
+    ('Running jobs', counts.running, 'info'),
+    ('Failed jobs', counts.failed, 'danger')
+  ] %}
+  <div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+    <div class="text-secondary small">{{ label }}</div><div class="display-6 text-{{ color }}">{{ value }}</div>
+  </div></div></div>
+  {% endfor %}
+</div>
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white"><h2 class="h5 mb-0">Recent jobs</h2></div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Date (UTC)</th><th>Name</th><th>User</th><th>Targets</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for job in recent %}
+        <tr><td>{{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.name }}</a></td>
+          <td>{{ job.created_by.username }}</td><td>{{ job.targets|length }}</td>
+          <td><span class="badge status-{{ job.status.value }}">{{ job.status.value|replace('_', ' ')|title }}</span></td></tr>
+      {% else %}<tr><td colspan="5" class="text-center text-secondary py-4">No jobs yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

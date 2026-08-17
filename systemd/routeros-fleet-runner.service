@@ -1,0 +1,23 @@
+[Unit]
+Description=RouterOS Fleet Runner web application
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=routeros-fleet
+Group=routeros-fleet
+WorkingDirectory=/opt/routeros_fleet_runner
+EnvironmentFile=/etc/routeros-fleet-runner/routeros-fleet-runner.env
+ExecStart=/opt/routeros_fleet_runner/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8085 --access-logfile - --error-logfile - wsgi:app
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/routeros-fleet-runner
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

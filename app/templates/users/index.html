@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Users · RouterOS Fleet Runner{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">User management</h1>
+  <a class="btn btn-primary" href="{{ url_for('users.create') }}">Add user</a>
+</div>
+<div class="card shadow-sm border-0"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Created (UTC)</th><th></th></tr></thead>
+    <tbody>{% for user in users %}<tr>
+      <td>{{ user.username }}{% if user.id == current_user.id %} <span class="text-secondary">(you)</span>{% endif %}</td>
+      <td>{{ "Administrator" if user.is_admin else "Operator" }}</td>
+      <td><span class="badge {{ 'bg-success' if user.is_active else 'bg-secondary' }}">{{ "Active" if user.is_active else "Disabled" }}</span></td>
+      <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('users.edit', user_id=user.id) }}">Manage</a></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</div></div>
+{% endblock %}

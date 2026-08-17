@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ target.hostname_snapshot }} result · RouterOS Fleet Runner{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.job_detail', job_id=target.job_id) }}" class="text-decoration-none">← Back to job</a>
+<div class="d-flex justify-content-between mt-3 mb-4"><div><h1 class="h3">{{ target.hostname_snapshot }}</h1><div class="text-secondary">{{ target.ip_snapshot }} · {{ target.username_snapshot }}</div></div><span class="badge fs-6 status-{{ target.status.value }}">{{ target.status.value|replace('_',' ')|title }}</span></div>
+{% if target.error %}<div class="alert alert-danger">{{ target.error }}</div>{% endif %}
+<div class="card mb-4"><div class="card-header">Complete terminal session</div><pre class="terminal mb-0">{{ (target.output|terminal_clean) or '(No terminal output captured.)' }}</pre></div>
+<h2 class="h5">Attempt history</h2>
+<div class="accordion" id="attempt-history">
+{% for attempt in target.attempts %}
+  <div class="accordion-item">
+    <h3 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#attempt-{{ attempt.id }}">
+        Attempt {{ attempt.attempt_number }} · {{ attempt.started_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC ·
+        {{ attempt.status.value|replace('_',' ')|title }} ·
+        {{ '%.1fs'|format((attempt.completed_at-attempt.started_at).total_seconds()) if attempt.completed_at else 'In progress' }}
+      </button>
+    </h3>
+    <div id="attempt-{{ attempt.id }}" class="accordion-collapse collapse" data-bs-parent="#attempt-history">
+      <div class="accordion-body p-0">
+        {% if attempt.error %}<div class="alert alert-danger m-3">{{ attempt.error }}</div>{% endif %}
+        <pre class="terminal mb-0">{{ (attempt.output|terminal_clean) or '(No terminal output captured.)' }}</pre>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ "Manage user" if user else "Add user" }} · RouterOS Fleet Runner{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ "Manage " ~ user.username if user else "Add user" }}</h1>
+<div class="card shadow-sm border-0"><div class="card-body">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if not user %}
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control mb-3" id="username" name="username" maxlength="128" required autofocus>
+    {% endif %}
+    <label class="form-label" for="password">{{ "New password (leave blank to keep current)" if user else "Password" }}</label>
+    <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="new-password" {% if not user %}required{% endif %}>
+    <label class="form-label" for="password-confirmation">Confirm password</label>
+    <input class="form-control mb-3" id="password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" {% if not user %}required{% endif %}>
+    {% if user %}
+    <div class="form-check mb-2">
+      <input class="form-check-input" id="active" name="is_active" type="checkbox" {% if user.is_active %}checked{% endif %}>
+      <label class="form-check-label" for="active">Active account</label>
+    </div>
+    {% endif %}
+    <div class="form-check mb-4">
+      <input class="form-check-input" id="admin" name="is_admin" type="checkbox" {% if user and user.is_admin %}checked{% endif %}>
+      <label class="form-check-label" for="admin">Administrator</label>
+    </div>
+    <button class="btn btn-primary">Save user</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('users.index') }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

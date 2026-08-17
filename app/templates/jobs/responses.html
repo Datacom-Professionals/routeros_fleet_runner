@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Responses · {{ job.name }} · RouterOS Fleet Runner{% endblock %}
+{% block content %}
+<div class="response-page-header d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="text-decoration-none">← Back to job</a>
+    <h1 class="h3 mb-1 mt-2">{{ job.name }} — All Responses</h1>
+    <div class="text-secondary">Job #{{ job.id }}</div>
+  </div>
+  <div class="response-actions d-flex gap-2">
+    <button id="copy-responses" type="button" class="btn btn-sm btn-outline-primary">Copy all responses</button>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.job_responses', job_id=job.id, download=1) }}">Download responses</a>
+  </div>
+</div>
+
+<div id="response-report" class="response-report">
+{% for item in response_targets %}
+  {% set target = item.target %}
+  {% set latest = item.latest %}
+  <section class="response-result">
+    <h2 class="response-heading">
+      <span>{{ target.owner_snapshot or '—' }} | {{ target.hostname_snapshot }} | {{ target.ip_snapshot }} |</span>
+      <span class="{% if latest.status.value in ['failed', 'timed_out'] %}text-danger{% endif %}">{{ latest.status.value|replace('_',' ')|title }}</span>
+    </h2>
+    {% if latest.error %}<div class="response-error">ERROR: {{ latest.error }}</div>{% endif %}
+    <pre class="response-output">{{ latest.output or 'No response output.' }}</pre>
+  </section>
+{% endfor %}
+</div>
+<script id="consolidated-response-text" type="application/json">{{ consolidated|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/job-responses.js') }}"></script>{% endblock %}

@@ -1,0 +1,23 @@
+[Unit]
+Description=RouterOS Fleet Runner background worker
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=routeros-fleet
+Group=routeros-fleet
+WorkingDirectory=/opt/routeros_fleet_runner
+EnvironmentFile=/etc/routeros-fleet-runner/routeros-fleet-runner.env
+ExecStart=/opt/routeros_fleet_runner/.venv/bin/python -m worker.runner
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/routeros-fleet-runner
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
